@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d18"><meta name="description" content="Your private offline-first book library">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>My Personal Book Library</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#090711;--surface:#141020;--surface2:#1c162b;--surface3:#251b38;--line:#38294f;--purple:#a78bfa;--violet:#8b5cf6;--pink:#d8b4fe;--muted:#a99dbb;--white:#fbf9ff;--glow:#9b6cff33}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:radial-gradient(ellipse at 85% -5%,#48256b66 0,transparent 34%),radial-gradient(ellipse at -15% 35%,#321b5144 0,transparent 38%),var(--bg);color:var(--white);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:23px 20px 16px;max-width:1080px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;gap:13px;align-items:center;min-width:0}.logo{width:48px;height:48px;flex:none;border-radius:16px;background:linear-gradient(145deg,#a855f7,#6d28d9 58%,#4c1d95);display:grid;place-items:center;font-size:24px;box-shadow:0 8px 28px #8b5cf655,inset 0 1px #ffffff55}
+h1{font-size:clamp(17px,4vw,21px);margin:0;letter-spacing:-.65px;font-weight:750}small,.muted{color:var(--muted)}.wrap{max-width:1080px;margin:auto;padding:8px 20px 42px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#241536 0%,#1b1429 54%,#171222 100%);border:1px solid #49335f;border-radius:27px;padding:26px;margin:12px 0 22px;box-shadow:0 18px 55px #0005,inset 0 1px #ffffff12}
+.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-90px;top:-115px;background:#a855f733;filter:blur(2px);pointer-events:none}
+.hero h2{font-size:clamp(24px,5vw,31px);line-height:1.2;letter-spacing:-1px;margin:0 0 9px}.hero p{color:#c9bdd8;margin:0;max-width:560px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:22px;max-width:460px}.stat{background:#ffffff09;border:1px solid #ffffff14;border-radius:16px;padding:12px 15px;backdrop-filter:blur(10px)}.stat b{display:block;font-size:23px;letter-spacing:-.5px}.stat span{font-size:12px;color:#b9acc9}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 1px 10px}.section-head h2{font-size:17px;margin:0;letter-spacing:-.3px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 13px}
+.search{flex:1;min-width:170px;background:#151020;border:1px solid #3b2d50;border-radius:15px;padding:14px 15px;color:white;font:inherit;outline:none;box-shadow:inset 0 1px #ffffff08}.search:focus{border-color:#a78bfa;box-shadow:0 0 0 3px #a78bfa22}
+button,.upload{border:1px solid transparent;border-radius:14px;background:linear-gradient(135deg,#9b6cf5,#7c3aed);color:white;padding:13px 17px;font:650 14px system-ui;cursor:pointer;box-shadow:0 7px 20px #7c3aed2b;transition:transform .16s,filter .16s}button:active{transform:scale(.97)}button:hover{filter:brightness(1.09)}
+.secondary{background:#211a30;border:1px solid #443454;color:#e9ddff;box-shadow:none}.danger{background:#3b1d31;border:1px solid #66334f;color:#ffc2d0;box-shadow:none}
+.filters{display:flex;gap:8px;overflow:auto;padding:3px 1px 11px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.chip{white-space:nowrap;background:#171222;border:1px solid #382b4b;border-radius:99px;padding:9px 15px;color:#cfc3dd;cursor:pointer;box-shadow:none}.chip.active{background:linear-gradient(135deg,#6d3eaa,#4c287b);border-color:#a77be5;color:white;box-shadow:0 5px 16px #8b5cf633}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px;margin-top:12px}.book{background:linear-gradient(155deg,#1d172b,#151020);border:1px solid #392b4c;border-radius:19px;padding:12px;min-width:0;position:relative;box-shadow:0 9px 24px #0002}.cover{height:155px;border-radius:13px;background:linear-gradient(145deg,#61359a,#28204b 70%,#171222);display:grid;place-items:center;font-size:43px;margin-bottom:12px;overflow:hidden;box-shadow:inset 0 1px #ffffff22}.cover img{width:100%;height:100%;object-fit:cover}.book h3{font-size:14px;margin:4px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.book p{font-size:12px;color:var(--muted);margin:0 0 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.book-actions{display:flex;gap:6px}.book-actions button{padding:9px 10px;font-size:12px;flex:1}
+.empty{background:linear-gradient(145deg,#151020,#100c19);border:1px dashed #59466e;border-radius:21px;text-align:center;padding:39px 16px;color:var(--muted);margin-top:14px}.empty .big{font-size:46px;filter:drop-shadow(0 8px 16px #a855f733)}.empty b{display:block;color:#e9def5;font-size:16px;margin-top:6px}.empty p{margin:8px 0 19px}
+.modal{position:fixed;inset:0;background:#08060ddd;backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;z-index:5;padding:12px}.modal.show{display:flex}.sheet{background:linear-gradient(145deg,#21182f,#151020);border:1px solid #49345e;border-radius:24px 24px 17px 17px;padding:21px;width:min(600px,100%);max-height:90vh;overflow:auto;box-shadow:0 25px 80px #0009}.sheet h2{margin:0 0 14px}.field{display:block;margin:13px 0;color:#d8cce6;font-size:13px}.field input,.field select{display:block;width:100%;margin-top:6px;padding:13px;border-radius:12px;border:1px solid #443454;background:#100d18;color:white;font:inherit}.row{display:flex;gap:9px;margin-top:17px}.row button{flex:1}
+.reader{position:fixed;inset:0;background:#100d18;z-index:8;display:none;flex-direction:column}.reader.show{display:flex}.readerbar{padding:12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);background:#171222}.readerbar strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reader iframe{border:0;flex:1;background:white}.readerinfo{padding:25px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:#81758e;font-size:12px;padding:27px 0 12px}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:24px}.hero{padding:31px}.grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
+@media(max-width:420px){header{padding:18px 16px 12px}.wrap{padding-left:16px;padding-right:16px}.hero{padding:21px;border-radius:23px}.toolbar{gap:8px}.toolbar button{padding:12px}.search{min-width:135px}.cover{height:142px}}
+
+.category-section{margin:24px 0 14px}.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.category-card{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 12px;border-radius:17px;border:1px solid #49345e;background:linear-gradient(135deg,#251a38,#171222);box-shadow:inset 0 1px #ffffff0b;min-width:0}
+.category-card .category-icon{width:43px;height:43px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:21px;background:#ffffff12}
+.category-card b{display:block;font-size:13px;color:#fbf9ff}.category-card small{display:block;font-size:11px;color:#b6a8c7;margin-top:2px}
+.category-card.education{background:linear-gradient(135deg,#28204a,#171426);border-color:#4d4380}.category-card.education .category-icon{background:#7762d833}
+.category-card.islamic{background:linear-gradient(135deg,#17372f,#151d20);border-color:#326b58}.category-card.islamic .category-icon{background:#3caa7a33}
+.category-card.story{background:linear-gradient(135deg,#45233c,#201526);border-color:#754064}.category-card.story .category-icon{background:#d45a9c33}
+.category-card.other{background:linear-gradient(135deg,#30253d,#191522);border-color:#584366}.category-card.other .category-icon{background:#a78bfa2b}
+
+.category-card.business{border-color:#76512d;background:linear-gradient(135deg,#3b2b1b,#1d1712)}.category-card.business .category-icon{background:#d69b4a2b}
+.category-card.technology{border-color:#28647a;background:linear-gradient(135deg,#153746,#141b25)}.category-card.technology .category-icon{background:#38bdf833}
+.category-card.self-development{border-color:#65518a;background:linear-gradient(135deg,#30234b,#1b1728)}.category-card.self-development .category-icon{background:#a78bfa33}
+.category-card.health{border-color:#7b3f59;background:linear-gradient(135deg,#422235,#201722)}.category-card.health .category-icon{background:#fb718533}
+.category-card.science{border-color:#326a69;background:linear-gradient(135deg,#1b3a3a,#151e22)}.category-card.science .category-icon{background:#5eead433}
+.category-card.history{border-color:#78623c;background:linear-gradient(135deg,#40331e,#211b16)}.category-card.history .category-icon{background:#eabf5b33}
+.category-card.language{border-color:#3d5e8b;background:linear-gradient(135deg,#1d3150,#171b2a)}.category-card.language .category-icon{background:#60a5fa33}
+.category-card.finance{border-color:#47734d;background:linear-gradient(135deg,#203c28,#151e19)}.category-card.finance .category-icon{background:#86efac33}
+.category-card.biography{border-color:#6c526b;background:linear-gradient(135deg,#3b293b,#1d1720)}.category-card.biography .category-icon{background:#d8a4d433}
+.category-card.art{border-color:#8a5b38;background:linear-gradient(135deg,#482d22,#21191a)}.category-card.art .category-icon{background:#fb923c33}
+.category-card.magazine{border-color:#52617c;background:linear-gradient(135deg,#283449,#171b25)}.category-card.magazine .category-icon{background:#93c5fd33}
+.category-card.selected{outline:2px solid #c4a4ff;box-shadow:0 0 0 4px #a78bfa20}
+@media(min-width:650px){.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Ultra Premium visual refresh — preserves existing app behavior */
+:root{
+ --bg:#07050d;--surface:#100d19;--surface2:#181226;--surface3:#241936;
+ --line:#493365;--purple:#c4a5ff;--violet:#985cff;--pink:#e7c7ff;
+ --muted:#b2a5c5;--white:#fffaff;--glow:#a855f733;
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+ radial-gradient(ellipse at 78% -8%,#7c3aed38 0,transparent 33%),
+ radial-gradient(ellipse at 0% 42%,#4c1d9530 0,transparent 36%),
+ radial-gradient(ellipse at 90% 90%,#6d28d91c 0,transparent 30%),#07050d;
+ letter-spacing:.01em;
+}
+header{padding-top:26px;padding-bottom:18px}
+.logo{width:52px;height:52px;border-radius:18px;background:linear-gradient(145deg,#d8b4fe 0%,#9333ea 42%,#4c1d95 100%);box-shadow:0 10px 34px #9333ea55,inset 0 1px 1px #ffffff80}
+h1{letter-spacing:-.8px}
+.hero{
+ background:linear-gradient(120deg,#28153f 0%,#1b1230 48%,#110d1e 100%);
+ border:1px solid #68468b;border-radius:30px;padding:30px;
+ box-shadow:0 22px 65px #0008,0 0 42px #8b5cf61a,inset 0 1px #ffffff1c;
+}
+.hero:before{content:"";position:absolute;width:270px;height:270px;right:6%;bottom:-210px;border-radius:50%;border:1px solid #c084fc2b;box-shadow:0 0 0 24px #c084fc08,0 0 0 48px #c084fc06;pointer-events:none}
+.hero:after{width:250px;height:250px;right:-100px;top:-130px;background:#c084fc2c;filter:blur(12px)}
+.hero h2{font-size:clamp(26px,5vw,35px);letter-spacing:-1.25px}
+.hero p{color:#d5c8e8}
+.stat{background:linear-gradient(145deg,#ffffff12,#ffffff05);border:1px solid #ffffff20;border-radius:18px;box-shadow:inset 0 1px #ffffff0d}
+.stat b{color:#fff;font-size:25px}
+.section-head{margin-top:27px;margin-bottom:12px}
+.section-head h2{font-size:18px;letter-spacing:-.45px}
+.search{background:linear-gradient(145deg,#171126,#100c19);border:1px solid #51406b;border-radius:16px;box-shadow:0 8px 24px #0003,inset 0 1px #ffffff0a}
+.search:focus{border-color:#c084fc;box-shadow:0 0 0 4px #a855f72a,0 8px 24px #0003}
+button,.upload{background:linear-gradient(135deg,#c084fc 0%,#9333ea 48%,#6d28d9 100%);border:1px solid #d8b4fe66;border-radius:15px;box-shadow:0 8px 23px #7e22ce3b,inset 0 1px #ffffff3b;font-weight:700}
+button:hover{filter:brightness(1.13);transform:translateY(-1px)}
+.secondary{background:linear-gradient(145deg,#251a38,#171122);border:1px solid #60477a;color:#f0e5ff;box-shadow:inset 0 1px #ffffff12}
+.danger{background:linear-gradient(145deg,#482036,#281322);border-color:#87405d}
+.chip{background:linear-gradient(145deg,#171222,#100d18);border-color:#49365f}
+.chip.active{background:linear-gradient(135deg,#a855f7,#6d28d9);border-color:#d8b4fe;box-shadow:0 7px 22px #9333ea55,inset 0 1px #ffffff40}
+.grid{gap:16px}
+.book{background:linear-gradient(155deg,#21172f 0%,#130e1e 70%);border:1px solid #4b365f;border-radius:21px;padding:13px;box-shadow:0 13px 30px #0004,inset 0 1px #ffffff0d;transition:transform .2s,border-color .2s,box-shadow .2s}
+.book:hover{transform:translateY(-3px);border-color:#9b6bd0;box-shadow:0 17px 35px #0006,0 0 22px #9333ea18}
+.cover{height:164px;border-radius:15px;background:radial-gradient(circle at 30% 20%,#a855f766,transparent 48%),linear-gradient(145deg,#48256d,#24183e 65%,#130e1e);box-shadow:inset 0 1px #ffffff35,0 8px 18px #0003}
+.book h3{font-size:14px;letter-spacing:-.15px}
+.book-actions button{border-radius:11px}
+.category-section{margin-top:28px}
+.category-grid{gap:13px}
+.category-card{border-radius:19px;padding:15px 13px;background:linear-gradient(135deg,#291a3d,#151020);border-color:#594071;box-shadow:0 9px 23px #0003,inset 0 1px #ffffff13;transition:transform .18s,border-color .18s,box-shadow .18s}
+.category-card:hover{transform:translateY(-2px);border-color:#a77bd5;box-shadow:0 13px 28px #0005,0 0 18px #9333ea20}
+.category-card .category-icon{width:46px;height:46px;border:1px solid #ffffff17;box-shadow:inset 0 1px #ffffff1b}
+.empty{background:linear-gradient(145deg,#1b1328,#0e0a16);border:1px dashed #765493;border-radius:24px}
+.sheet{background:linear-gradient(145deg,#251834,#120e1d);border-color:#684887;box-shadow:0 28px 90px #000b,inset 0 1px #ffffff14}
+.field input,.field select{background:#0d0915;border-color:#59416e}
+.readerbar{background:linear-gradient(90deg,#21152f,#110d1b);border-color:#4a345e}
+footer{color:#9585aa}
+@media(min-width:700px){.hero{padding:35px}.grid{gap:18px}}
+@media(max-width:420px){.hero{padding:23px}.cover{height:148px}}
+
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">▤</div><div><h1>My Personal Book Library</h1><small>Your books. Your device. Your space.</small></div></div><button class="secondary" id="installBtn" hidden>Install</button></header>
+<main class="wrap">
+<section class="hero"><h2>Your private library 📚</h2><p>Keep your favourite PDF and EPUB books together, even offline.</p><div class="stats"><div class="stat"><b id="total">0</b><span>Books</span></div><div class="stat"><b id="pdfs">0</b><span>PDF</span></div><div class="stat"><b id="epubs">0</b><span>EPUB</span></div></div></section>
+<div class="toolbar"><input id="search" class="search" placeholder="Search title, author or category…"><button id="addBtn">＋ Add book</button></div>
+<div class="toolbar" style="margin-top:8px"><button class="secondary" id="backupBtn">⬇ Backup to device</button><button class="secondary" id="shareBackupBtn">📤 Share ZIP / Drive</button><button class="secondary" id="restoreBtn">↥ Restore from ZIP</button><button class="secondary" id="driveConnect">☁ Connect Drive</button><button class="secondary" id="driveBackup">☁ Backup to Drive</button><button class="secondary" id="driveRestore">↥ Restore from Drive</button><input id="restoreFile" type="file" accept=".zip,application/zip" hidden></div><div id="driveStatus" class="muted" style="font-size:12px;margin:-2px 2px 12px">Google Drive not connected · Device storage remains primary</div>
+<section class="category-section">
+  <div class="section-head"><h2>Browse Categories</h2><small>Explore your collection</small></div>
+  <div class="category-grid" id="categoryGrid">
+    <button class="category-card education" data-category="Education"><span class="category-icon">🎓</span><span><b>Education</b><small>Learning & study</small></span></button>
+    <button class="category-card islamic" data-category="Islamic"><span class="category-icon">☪️</span><span><b>Islamic</b><small>Faith & knowledge</small></span></button>
+    <button class="category-card story" data-category="Story"><span class="category-icon">📖</span><span><b>Story</b><small>Fiction & tales</small></span></button>
+    <button class="category-card business" data-category="Business"><span class="category-icon">💼</span><span><b>Business</b><small>Work & management</small></span></button>
+    <button class="category-card technology" data-category="Technology"><span class="category-icon">💻</span><span><b>Technology</b><small>Digital & computing</small></span></button>
+    <button class="category-card self-development" data-category="Self Development"><span class="category-icon">🧠</span><span><b>Self Development</b><small>Personal growth</small></span></button>
+    <button class="category-card health" data-category="Health & Fitness"><span class="category-icon">❤️</span><span><b>Health & Fitness</b><small>Wellness & exercise</small></span></button>
+    <button class="category-card science" data-category="Science"><span class="category-icon">🔬</span><span><b>Science</b><small>Discovery & research</small></span></button>
+    <button class="category-card history" data-category="History"><span class="category-icon">🌍</span><span><b>History</b><small>Past & civilizations</small></span></button>
+    <button class="category-card language" data-category="Language Learning"><span class="category-icon">🗣️</span><span><b>Language Learning</b><small>Languages & skills</small></span></button>
+    <button class="category-card finance" data-category="Finance"><span class="category-icon">💰</span><span><b>Finance</b><small>Money & investing</small></span></button>
+    <button class="category-card biography" data-category="Biography"><span class="category-icon">🏛️</span><span><b>Biography</b><small>Lives & experiences</small></span></button>
+    <button class="category-card art" data-category="Art & Design"><span class="category-icon">🎨</span><span><b>Art & Design</b><small>Creative works</small></span></button>
+    <button class="category-card magazine" data-category="News & Magazine"><span class="category-icon">📰</span><span><b>News & Magazine</b><small>Articles & updates</small></span></button>
+    <button class="category-card other" data-category="Other"><span class="category-icon">✦</span><span><b>Other</b><small>More collections</small></span></button>
+  </div>
+</section>
+<div class="filters"><button class="chip active" data-filter="All">All books</button><button class="chip" data-filter="PDF">PDF</button><button class="chip" data-filter="EPUB">EPUB</button><button class="chip" data-filter="Favorites">♥ Favorites</button></div>
+<div id="books" class="grid"></div><div id="empty" class="empty"><div class="big">📚</div><b>Your library is waiting</b><p>Add a PDF or EPUB file to get started.</p><button id="emptyAdd">Add your first book</button></div>
+<footer>Stored on this device · No account · No cloud upload</footer>
+</main>
+<div class="modal" id="modal"><div class="sheet"><h2>Add a book</h2><label class="field">Book file (PDF or EPUB)<input id="file" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip"></label><label class="field">Book title<input id="title" placeholder="Enter book title"></label><label class="field">Author<input id="author" placeholder="Author name"></label><label class="field">Category<select id="category"><option value="">Choose a category</option><option>Education</option><option>Islamic</option><option>Story</option><option>Business</option><option>Technology</option><option>Self Development</option><option>Health & Fitness</option><option>Science</option><option>History</option><option>Language Learning</option><option>Finance</option><option>Biography</option><option>Art & Design</option><option>News & Magazine</option><option>Other</option></select></label><div class="row"><button class="secondary" id="cancel">Cancel</button><button id="save">Save book</button></div></div></div>
+<div class="modal" id="driveModal"><div class="sheet"><h2>Connect Google Drive</h2><p class="muted" style="font-size:13px">Enter your Google OAuth Web client ID. Your books stay on this device; Drive is used only for backup files in the app's private appDataFolder.</p><label class="field">Google OAuth Client ID<input id="googleClientId" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></label><p class="muted" style="font-size:12px">You must create a Google Cloud OAuth client, enable Google Drive API, and add your HTTPS website origin as an authorized JavaScript origin.</p><div class="row"><button class="secondary" id="driveCancel">Cancel</button><button id="driveSave">Save & Connect</button></div></div></div>
+<div class="reader" id="reader"><div class="readerbar"><button class="secondary" id="closeReader">← Back</button><strong id="readerTitle"></strong><button class="secondary" id="downloadCurrent">Download</button></div><div id="readerBody" style="display:flex;flex:1;min-height:0;flex-direction:column"></div></div>
+<script>
+const DB='personal-book-library',STORE='books';let db,filter='All',selectedCategory='',current=null,objectUrl=null;
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{let s=r.result.createObjectStore(STORE,{keyPath:'id'});s.createIndex('title','title')};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+function all(){return new Promise((res,rej)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function put(v){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(v);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+function del(id){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).delete(id);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function render(){let items=await all(),q=$('search').value.toLowerCase();$('total').textContent=items.length;$('pdfs').textContent=items.filter(x=>x.type==='PDF').length;$('epubs').textContent=items.filter(x=>x.type==='EPUB').length;let shown=items.filter(x=>(filter==='All'||(filter==='Favorites'?x.favorite:x.type===filter))&&(!selectedCategory||(selectedCategory==='Other'?(!['education','islamic','story','business','technology','self development','health & fitness','science','history','language learning','finance','biography','art & design','news & magazine'].includes((x.category||'').toLowerCase())||(x.category||'').toLowerCase()==='other'):(x.category||'').toLowerCase()===selectedCategory.toLowerCase()))&&[x.title,x.author,x.category].join(' ').toLowerCase().includes(q));$('books').innerHTML=shown.map(x=>`<article class="book"><div class="cover">${x.cover?`<img src="${x.cover}">`:x.type==='PDF'?'📕':'📘'}</div><h3 title="${esc(x.title)}">${esc(x.title)}</h3><p>${esc(x.author||x.type)} · ${esc(x.category||'Uncategorized')}</p><div class="book-actions"><button data-open="${x.id}">Open</button><button class="secondary" data-fav="${x.id}">${x.favorite?'♥':'♡'}</button></div><button class="danger" style="width:100%;margin-top:7px" data-delete="${x.id}">Delete</button></article>`).join('');$('empty').style.display=shown.length?'none':'block'}
+function modal(open){$('modal').classList.toggle('show',open)}
+$('addBtn').onclick=$('emptyAdd').onclick=()=>modal(true);$('cancel').onclick=()=>modal(false);
+$('file').onchange=()=>{let f=$('file').files[0];if(f&&!$('title').value)$('title').value=f.name.replace(/\.(pdf|epub)$/i,'')};
+$('save').onclick=async()=>{let f=$('file').files[0],title=$('title').value.trim();if(!f||!title){alert('Choose a PDF/EPUB file and enter a title.');return}let type=f.name.toLowerCase().endsWith('.pdf')?'PDF':'EPUB';if(!/\.(pdf|epub)$/i.test(f.name)){alert('Only PDF and EPUB files are supported.');return}let book={id:crypto.randomUUID(),title,author:$('author').value.trim(),category:$('category').value.trim(),type,file:f,favorite:false,added:Date.now()};try{await put(book);autoDriveBackup();$('file').value=$('title').value=$('author').value=$('category').value='';modal(false);await render()}catch(e){alert('Could not save. Your device may be out of storage.')}};
+$('books').onclick=async e=>{let b=e.target.closest('[data-open]'),fav=e.target.closest('[data-fav]'),d=e.target.closest('[data-delete]');if(b){let x=(await all()).find(v=>v.id===b.dataset.open);openBook(x)}if(fav){let x=(await all()).find(v=>v.id===fav.dataset.fav);x.favorite=!x.favorite;await put(x);autoDriveBackup();render()}if(d&&confirm('Delete this book from your device?')){await del(d.dataset.delete);autoDriveBackup();render()}};
+
+async function renderPDF(book){
+  const status=$('pdfStatus'),pages=$('pdfPages');
+  try{
+    if(!window.pdfjsLib) throw new Error('PDF reader library could not load. Connect to the internet once and reopen the book.');
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const data=await book.file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data}).promise;
+    status.textContent=`${pdf.numPages} pages · Scroll to read`;
+    for(let n=1;n<=pdf.numPages;n++){
+      const page=await pdf.getPage(n),vp=page.getViewport({scale:1.35});
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      canvas.width=vp.width;canvas.height=vp.height;
+      canvas.style.width='100%';canvas.style.maxWidth='850px';canvas.style.height='auto';
+      canvas.style.borderRadius='5px';canvas.style.boxShadow='0 5px 20px #0008';
+      pages.appendChild(canvas);
+      await page.render({canvasContext:ctx,viewport:vp}).promise;
+    }
+  }catch(err){status.innerHTML=`<b>Could not display this PDF.</b><p>${esc(err.message||'Unknown error')}</p><p>Use Download above to open it in a PDF reader app.</p>`}
+}
+
+function openBook(x){current=x;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(x.file);$('readerTitle').textContent=x.title;$('readerBody').innerHTML='';if(x.type==='PDF'){$('readerBody').innerHTML=`<div id="pdfStatus" class="readerinfo">Loading PDF…</div><div id="pdfPages" style="flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px"></div>`;renderPDF(x)}else{$('readerBody').innerHTML=`<div class="readerinfo"><div style="font-size:48px">📘</div><h2>${esc(x.title)}</h2><p>EPUB reading is not built into every Android browser.</p><p>Download the file and open it with an EPUB reader app.</p><a id="epubLink" download="${esc(x.title)}.epub" style="color:#c4a4ff">Download EPUB file</a></div>`;$('epubLink').href=objectUrl}$('reader').classList.add('show')}
+$('closeReader').onclick=()=>{$('reader').classList.remove('show');if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;current=null};
+$('downloadCurrent').onclick=()=>{if(!current)return;let u=URL.createObjectURL(current.file),a=document.createElement('a');a.href=u;a.download=(current.title||'book').replace(/[\\/:*?\"<>|]/g,'_')+'.'+current.type.toLowerCase();a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+document.querySelectorAll('.category-card').forEach(b=>b.onclick=()=>{selectedCategory=selectedCategory===b.dataset.category?'':b.dataset.category;document.querySelectorAll('.category-card').forEach(c=>c.classList.toggle('selected',c.dataset.category===selectedCategory));$('books').scrollIntoView({behavior:'smooth',block:'start'});render()});
+$('search').oninput=render;document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c===b));render()});
+let installPrompt;$('installBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').hidden=true}};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').hidden=false});
+
+async function makeBackupBlob(){
+  if(!window.JSZip)throw new Error('ZIP library did not load. Please open the app with internet, reload once, and retry.');
+  const items=await all();
+  if(!items.length)throw new Error('Your library is empty. Add books before creating a backup.');
+  const zip=new JSZip(),meta=[];
+  for(const b of items){
+    const ext=b.type==='PDF'?'pdf':'epub',path=`books/${b.id}.${ext}`;
+    zip.file(path,b.file);
+    meta.push({id:b.id,title:b.title,author:b.author||'',category:b.category||'',type:b.type,favorite:!!b.favorite,added:b.added||Date.now(),path});
+  }
+  zip.file('library-backup.json',JSON.stringify({app:'My Personal Book Library',version:1,created:new Date().toISOString(),books:meta},null,2));
+  return await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+}
+function downloadBackupBlob(blob,filename){
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=filename;a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);
+}
+function backupFilename(){return 'My_Personal_Book_Library_Backup_'+new Date().toISOString().slice(0,10)+'.zip'}
+
+$('backupBtn').onclick=async()=>{
+  const btn=$('backupBtn'),old=btn.textContent;
+  try{
+    btn.disabled=true;btn.textContent='Preparing backup…';
+    const blob=await makeBackupBlob();
+    downloadBackupBlob(blob,backupFilename());
+    alert('Backup ZIP তৈরি করা হয়েছে। ফোনের Downloads ফোল্ডারে দেখুন। না পেলে ব্রাউজারের Downloads তালিকা খুলুন।');
+  }catch(e){alert('Backup failed: '+(e.message||e))}
+  finally{btn.disabled=false;btn.textContent=old}
+};
+$('shareBackupBtn').onclick=async()=>{
+  const btn=$('shareBackupBtn'),old='📤 Share ZIP / Drive';
+  try{
+    btn.disabled=true;btn.textContent='Preparing ZIP…';
+    const blob=await makeBackupBlob();
+    const filename=backupFilename();
+    // Avoid navigator.share() on Android content:// origins: embedded file viewers
+    // commonly reject Web Share with Permission denied. Save the ZIP instead.
+    downloadBackupBlob(blob,filename);
+    alert('ZIP Backup তৈরি হয়েছে। Downloads ফোল্ডারে সেভ করুন। এরপর Google Drive অ্যাপ খুলে + → Upload দিয়ে ZIP ফাইলটি নির্বাচন করুন।');
+  }catch(e){alert('ZIP Backup failed: '+(e.message||e))}
+  finally{btn.disabled=false;btn.textContent=old}
+};
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async()=>{
+  const f=$('restoreFile').files[0];if(!f)return;
+  try{
+    if(!window.JSZip){alert('Restore tool could not load. Connect to the internet and try again.');return}
+    const zip=await JSZip.loadAsync(f),entry=zip.file('library-backup.json');
+    if(!entry)throw new Error('This ZIP does not contain a valid library backup.');
+    const data=JSON.parse(await entry.async('string'));
+    if(!Array.isArray(data.books))throw new Error('Backup file is invalid.');
+    if(!confirm(`Restore ${data.books.length} book(s)? Existing books with the same ID will be replaced.`))return;
+    for(const b of data.books){
+      const fileEntry=zip.file(b.path);if(!fileEntry)continue;
+      const blob=await fileEntry.async('blob');
+      const file=new File([blob],`${b.title||'book'}.${b.type==='PDF'?'pdf':'epub'}`,{type:b.type==='PDF'?'application/pdf':'application/epub+zip'});
+      await put({...b,file});
+    }
+    await render();alert('Library backup restored successfully.');
+  }catch(e){alert('Restore failed: '+(e.message||e))}
+  finally{$('restoreFile').value=''}
+};
+
+
+// Google Drive backup integration (OAuth token flow; no client secret in browser).
+let driveToken=null,driveTokenClient=null,driveClientId=localStorage.getItem('mpbl_google_client_id')||'';
+const driveScope='https://www.googleapis.com/auth/drive.appdata';
+function driveStatus(msg){$('driveStatus').textContent=msg}
+function driveReady(){return !!(driveToken&&driveClientId)}
+function ensureDriveClient(){return new Promise((resolve,reject)=>{
+  if(!driveClientId){$('googleClientId').value='';$('driveModal').classList.add('show');reject(new Error('Enter your Google OAuth Client ID first.'));return}
+  const wait=()=>{if(!window.google?.accounts?.oauth2){setTimeout(wait,250);return}
+    driveTokenClient=google.accounts.oauth2.initTokenClient({client_id:driveClientId,scope:driveScope,callback:r=>{if(r.error){reject(new Error(r.error));return}driveToken=r.access_token;driveStatus('Google Drive connected · Device storage is primary');resolve()}});
+    driveTokenClient.requestAccessToken({prompt:'consent'});
+  };wait();
+})}
+async function driveFetch(url,options={}){if(!driveReady())throw new Error('Connect Google Drive first.');let r=await fetch(url,{...options,headers:{Authorization:'Bearer '+driveToken,...(options.headers||{})}});if(!r.ok)throw new Error('Google Drive error '+r.status+': '+(await r.text()).slice(0,250));return r}
+async function makeBackupBlob(){
+  if(!window.JSZip)throw new Error('Backup library could not load. Connect to the internet and retry.');
+  const items=await all();if(!items.length)throw new Error('Your library is empty.');
+  const zip=new JSZip(),meta=[];
+  for(const b of items){const ext=b.type==='PDF'?'pdf':'epub',path=`books/${b.id}.${ext}`;zip.file(path,b.file);meta.push({id:b.id,title:b.title,author:b.author||'',category:b.category||'',type:b.type,favorite:!!b.favorite,added:b.added||Date.now(),path})}
+  zip.file('library-backup.json',JSON.stringify({app:'My Personal Book Library',version:1,created:new Date().toISOString(),books:meta},null,2));
+  return await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+}
+async function uploadDriveBackup(){
+  const blob=await makeBackupBlob(),name='My_Personal_Book_Library_'+new Date().toISOString().replace(/[:.]/g,'-')+'.zip';
+  const metadata={name,mimeType:'application/zip',parents:['appDataFolder']};
+  const boundary='mpbl_'+Math.random().toString(36).slice(2),body=new Blob([
+    '--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n',
+    '--'+boundary+'\r\nContent-Type: application/zip\r\n\r\n',blob,'\r\n--'+boundary+'--'
+  ]);
+  const r=await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,createdTime',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});
+  const info=await r.json();driveStatus('Drive backup saved: '+info.name);return info;
+}
+async function latestDriveBackup(){
+  const q=encodeURIComponent("'<appDataFolder>' in parents and trashed=false");
+  const r=await driveFetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&orderBy=createdTime%20desc&pageSize=50&fields=files(id,name,createdTime,mimeType)');
+  const data=await r.json();return (data.files||[]).filter(f=>f.name&&f.name.startsWith('My_Personal_Book_Library_')&&f.name.endsWith('.zip'))[0];
+}
+async function restoreDriveBackup(){
+  const file=await latestDriveBackup();if(!file)throw new Error('No library backup found in this Google Drive app folder.');
+  if(!confirm('Restore the latest backup from Google Drive? Existing books with matching IDs will be replaced.'))return;
+  const r=await driveFetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(file.id)+'?alt=media');
+  const blob=await r.blob(),zip=await JSZip.loadAsync(blob),entry=zip.file('library-backup.json');if(!entry)throw new Error('Backup ZIP is invalid.');
+  const data=JSON.parse(await entry.async('string'));if(!Array.isArray(data.books))throw new Error('Backup metadata is invalid.');
+  for(const b of data.books){const fe=zip.file(b.path);if(!fe)continue;const bytes=await fe.async('uint8array');const f=new File([bytes],`${b.title||'book'}.${b.type==='PDF'?'pdf':'epub'}`,{type:b.type==='PDF'?'application/pdf':'application/epub+zip'});await put({...b,file:f})}
+  await render();driveStatus('Restored '+data.books.length+' book(s) from Drive.');
+}
+$('driveConnect').onclick=()=>{$('googleClientId').value=driveClientId;$('driveModal').classList.add('show')};
+$('driveCancel').onclick=()=>$('driveModal').classList.remove('show');
+$('driveSave').onclick=async()=>{const id=$('googleClientId').value.trim();if(!id||!id.endsWith('.apps.googleusercontent.com')){alert('Enter a valid Google OAuth Web Client ID.');return}driveClientId=id;localStorage.setItem('mpbl_google_client_id',id);$('driveModal').classList.remove('show');try{await ensureDriveClient();alert('Google Drive connected.')}catch(e){driveStatus(e.message);alert(e.message)}};
+$('driveBackup').onclick=async()=>{try{if(!driveReady())await ensureDriveClient();const info=await uploadDriveBackup();alert('Backup uploaded to Google Drive: '+info.name)}catch(e){driveStatus(e.message);alert(e.message)}};
+$('driveRestore').onclick=async()=>{try{if(!driveReady())await ensureDriveClient();await restoreDriveBackup()}catch(e){driveStatus(e.message);alert(e.message)}};
+async function autoDriveBackup(){if(!driveReady())return;try{driveStatus('Automatic Drive backup in progress…');await uploadDriveBackup()}catch(e){driveStatus('Automatic backup needs attention: '+e.message)}}
+
+(async()=>{if('serviceWorker'in navigator&&location.protocol!=='file:'){try{await navigator.serviceWorker.register('./sw.js')}catch(e){}}try{await openDB();await render()}catch(e){$('empty').innerHTML='Your browser does not support local book storage. Please use a recent version of Chrome.'}})();
+</script></body></html>
