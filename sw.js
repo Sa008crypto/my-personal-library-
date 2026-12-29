@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-book-library-shell-v2";
+const CACHE_NAME = "my-book-library-shell-v3";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -11,8 +11,10 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+  // Network-first so a newly published app version shows up immediately;
+  // cache is only the offline fallback.
+  event.respondWith(fetch(req).then(res => {
     if (res && res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then(cache => cache.put(req, copy)); }
     return res;
-  })));
+  }).catch(() => caches.match(req).then(hit => hit || caches.match("./index.html"))));
 });

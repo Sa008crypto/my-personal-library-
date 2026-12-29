@@ -1,11 +1,18 @@
 {
   "name": "My Personal Book Library",
-  "short_name": "My Book Library",
-  "description": "A personal PDF and EPUB book library stored on your device.",
+  "short_name": "Book Library",
+  "description": "Organize, read and enjoy your personal PDF book library.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#090611",
-  "theme_color": "#160b2b",
-  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "background_color": "#0a0420",
+  "theme_color": "#0a0420",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
