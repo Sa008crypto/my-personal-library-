@@ -154,7 +154,7 @@
       .pill-edu{background:#2563eb}.pill-isl{background:#059669}.pill-story{background:#d97706}.pill-other{background:#9333ea}
       .cat-pill{max-width:100%;white-space:normal;line-height:1.35;text-align:center}
       /* all categories */
-      .allcats{margin-top:22px;background:var(--surface);border:1.5px solid var(--line-strong);border-radius:18px;padding:20px;box-shadow:var(--shadow-sm)}
+      .allcats{margin-top:22px;background:var(--surface);border:1.5px solid var(--line-strong);border-radius:18px;padding:20px;box-shadow:var(--shadow-sm);scroll-margin-top:16px}
       .allcats[hidden]{display:none}
       .allcats-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
       .allcats-head h2{margin:0;font-size:clamp(20px,3vw,26px)}
@@ -164,16 +164,22 @@
       html[data-theme="light"] .cat-search-input{background:#fff}
       .cat-group-head{font-weight:800;margin:22px 0 10px;font-size:16.5px;font-family:"Poppins","Hind Siliguri",sans-serif}
       .cat-group-head .gcount{color:var(--ink-faint);font-size:13px;font-weight:600}
-      .allcat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:12px}
-      .allcat-card{display:flex;gap:11px;align-items:center;text-align:left;background:var(--surface2);border:1px solid var(--line);
-        border-radius:14px;padding:13px;color:var(--ink);min-height:74px;width:100%;min-width:0}
-      .allcat-card:hover{border-color:var(--accent)}
-      .allcat-card.selected{outline:3px solid var(--accent);outline-offset:-3px}
-      .allcat-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;flex:0 0 42px;color:#fff}
+      .allcat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(242px,1fr));gap:14px}
+      /* Same look as the 4 featured cards: group-coloured gradient, big icon, arrow */
+      .allcat-card{display:flex;gap:12px;align-items:center;text-align:left;color:#fff;width:100%;min-width:0;
+        border:1.5px solid var(--gc,#7c2ff2);border-radius:18px;padding:16px;min-height:96px;
+        background:linear-gradient(135deg,var(--gd,#2a0a5e),var(--gc,#7c2ff2) 145%);
+        box-shadow:0 0 16px color-mix(in srgb,var(--gc,#7c2ff2) 38%,transparent);
+        transition:transform .15s,box-shadow .15s}
+      .allcat-card:hover{transform:translateY(-2px)}
+      .allcat-card.selected{outline:3px solid #fff;outline-offset:-3px}
+      .allcat-ic{font-size:31px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
       .allcat-card .tx{min-width:0}
-      .allcat-card b{display:block;font-size:15px;line-height:1.25;word-break:break-word}
-      .allcat-card .bn{display:block;font-size:13.5px;color:var(--ink-soft);word-break:break-word}
-      .allcat-card .cnt{display:block;font-size:12.5px;color:var(--ink-faint);font-weight:700;margin-top:2px}
+      .allcat-card b{display:block;font-family:"Poppins","Hind Siliguri",sans-serif;font-size:15.5px;line-height:1.22;overflow-wrap:break-word}
+      .allcat-card .bn{display:block;font-size:13.5px;opacity:.94;overflow-wrap:break-word;line-height:1.35}
+      .allcat-card .cnt{display:block;font-size:12.5px;opacity:.92;font-weight:700;margin-top:3px}
+      .allcat-card .arrow{margin-left:auto;width:32px;height:32px;flex:0 0 32px;border-radius:50%;display:grid;place-items:center;
+        background:rgba(255,255,255,.22);font-size:16px;font-weight:800}
       .allcats-empty{color:var(--ink-soft);text-align:center;padding:26px 10px;font-size:15px}
       /* category picker */
       .cat-picker{border:1.5px solid var(--line-strong);border-radius:var(--radius-sm);overflow:hidden;background:var(--bg2)}
@@ -190,11 +196,13 @@
       .cat-opt .tick{font-weight:800}
       .cat-list{max-height:48vh;overflow-y:auto;padding-right:2px}
       @media(max-width:560px){
-        .allcats{padding:16px 14px}
-        .allcat-grid{grid-template-columns:1fr 1fr;gap:9px}
-        .allcat-card{padding:10px;gap:8px;min-height:68px}
-        .allcat-ic{width:34px;height:34px;flex-basis:34px;font-size:17px;border-radius:10px}
-        .allcat-card b{font-size:13.5px}.allcat-card .bn{font-size:12.5px}
+        .allcats{padding:16px 12px}
+        .allcat-grid{grid-template-columns:1fr 1fr;gap:10px}
+        .allcat-card{padding:12px 11px;gap:8px;min-height:86px;border-radius:15px}
+        .allcat-ic{font-size:26px}
+        .allcat-card b{font-size:14px}.allcat-card .bn{font-size:12.5px}
+        .allcat-card .cnt{font-size:11.5px}
+        .allcat-card .arrow{display:none}
         .cat-options{max-height:208px}
       }
       .card-meta{color:var(--ink-faint);font-size:12.5px;margin:0}
@@ -378,6 +386,17 @@
           <button class="cat-card cc-all" data-catcard="all" type="button"><span class="ic">📚</span><span><b>All Books</b><span id="countAll">০ Books</span></span><span class="arrow">→</span></button>
         </div>
 
+        <section class="allcats" id="allCatsSection" aria-label="All Categories · সব ক্যাটাগরি">
+          <div class="allcats-head">
+            <span aria-hidden="true" style="font-size:24px">🌐</span>
+            <h2>All Categories — সব ক্যাটাগরি</h2>
+            <span class="count" id="allCatsCount"></span>
+          </div>
+          <input type="search" class="cat-search-input" id="allCatSearch" placeholder="Search category… English বা বাংলায় খোঁজো (যেমন Novel / উপন্যাস)" aria-label="Search category · ক্যাটাগরি খোঁজো" />
+          <div id="allCatsGroups"></div>
+          <p class="allcats-empty" id="allCatsEmpty" hidden>এই নামে কোনো ক্যাটাগরি মিলল না — অন্য নামে খুঁজে দেখো।</p>
+        </section>
+
         <div class="actions">
           <button class="btn" id="btnAllCats" type="button">🌐 All Categories · সব ক্যাটাগরি</button>
           <button class="btn" id="btnCats" type="button">🗂️ Manage Categories · ক্যাটাগরি সাজাও</button>
@@ -385,19 +404,6 @@
           <button class="btn" id="btnBackup" type="button">☁️ Backup · Gmail ব্যাকআপ</button>
           <button class="btn" id="btnExport" type="button">⬇ Book List · তালিকা ডাউনলোড</button>
         </div>
-
-        <section class="allcats" id="allCatsSection" hidden aria-label="All Categories · সব ক্যাটাগরি">
-          <div class="allcats-head">
-            <span aria-hidden="true" style="font-size:24px">🌐</span>
-            <h2>All Categories — সব ক্যাটাগরি</h2>
-            <span class="count" id="allCatsCount"></span>
-            <span class="spacer"></span>
-            <button class="btn small" id="btnAllCatsClose" type="button">বন্ধ করো ✕</button>
-          </div>
-          <input type="search" class="cat-search-input" id="allCatSearch" placeholder="Search category… English বা বাংলায় খোঁজো (যেমন Novel / উপন্যাস)" aria-label="Search category · ক্যাটাগরি খোঁজো" />
-          <div id="allCatsGroups"></div>
-          <p class="allcats-empty" id="allCatsEmpty" hidden>এই নামে কোনো ক্যাটাগরি মিলল না — অন্য নামে খুঁজে দেখো।</p>
-        </section>
 
         <div class="section-head" id="booksSection">
           <span class="bic" aria-hidden="true">📕</span>
@@ -702,6 +708,14 @@
       });
       function isBuiltin(c) { return Object.prototype.hasOwnProperty.call(CAT_EN, c); }
       function catColor(c) { return CAT_GROUP[c] ? CAT_GROUP[c].color : "#7c2ff2"; }
+      /* Dark end of each group's card gradient, like the 4 featured cards */
+      var GROUP_DARK = {
+        "Literature & Fiction": "#2e1065", "Islamic & Religion": "#052e22",
+        "Education & Academic": "#0b2a6b", "Science & Technology": "#082f3a",
+        "Social Science & Humanities": "#431407", "Business & Career": "#042f2e",
+        "Life & Health": "#4a0a24", "Arts & Culture": "#3b0a33", "Other": "#2a0a5e"
+      };
+      function catDark(c) { var g = CAT_GROUP[c]; return (g && GROUP_DARK[g.en]) || "#2a0a5e"; }
       function catIcon(c) { return CAT_GROUP[c] ? CAT_GROUP[c].icon : "📚"; }
       function catClass(c){ if(c==="পড়াশোনা")return "pill-edu"; if(c==="ধর্মীয়")return "pill-isl"; if(c==="গল্প ও উপন্যাস")return "pill-story"; return "pill-other"; }
       function catLabel(c){ return CAT_EN[c] ? CAT_EN[c]+" — "+c : c; }
@@ -1834,14 +1848,13 @@
       }
       function goFilter(cat) {
         state.catsOpen = false;
-        var sec = $("allCatsSection"); if (sec) sec.hidden = true;
         state.view = "library"; state.filterCat = cat; render();
         var t = $("booksSection"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
       }
       document.querySelectorAll("[data-nav]").forEach(function (el) {
         el.addEventListener("click", function () {
           var n = el.getAttribute("data-nav");
-          if (n === "home") { state.view = "library"; state.filterCat = "all"; state.query = ""; $("searchInput").value = ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+          if (n === "home") { state.view = "library"; state.catsOpen = false; state.filterCat = "all"; state.query = ""; $("searchInput").value = ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
           else if (n === "all") goFilter("all");
           else if (n === "edu") goFilter("পড়াশোনা");
           else if (n === "isl") goFilter("ধর্মীয়");
@@ -1880,12 +1893,10 @@
       var ts = $("btnThemeSettings"); if (ts) ts.addEventListener("click", toggleTheme);
       applyTheme("dark");
 
-      /* ---------------- All Categories view ---------------- */
+      /* ---------------- All Categories (always on home, below the 4 featured cards) ---------------- */
       function renderAllCats() {
         var sec = $("allCatsSection");
         if (!sec) return;
-        sec.hidden = !state.catsOpen;
-        if (!state.catsOpen) return;
         var q = $("allCatSearch").value.trim();
         var counts = catCounts();
         var groups = groupedCats(q);
@@ -1894,11 +1905,13 @@
           shown += gr.cats.length;
           var cards = gr.cats.map(function (c) {
             var n = counts[c] || 0;
-            return '<button type="button" class="allcat-card' + (state.filterCat === c ? " selected" : "") + '" data-allcat="' + esc(c) + '">' +
-              '<span class="allcat-ic" style="background:' + catColor(c) + '" aria-hidden="true">' + catIcon(c) + "</span>" +
+            return '<button type="button" class="allcat-card' + (state.view !== "trash" && state.filterCat === c ? " selected" : "") +
+              '" data-allcat="' + esc(c) + '" aria-pressed="' + (state.view !== "trash" && state.filterCat === c) +
+              '" style="--gc:' + catColor(c) + ";--gd:" + catDark(c) + '">' +
+              '<span class="allcat-ic" aria-hidden="true">' + catIcon(c) + "</span>" +
               '<span class="tx"><b>' + esc(CAT_EN[c] || c) + "</b>" +
               (CAT_EN[c] ? '<span class="bn">' + esc(c) + "</span>" : "") +
-              '<span class="cnt">' + bn(n) + "টি বই · " + bn(n) + " Books</span></span></button>";
+              '<span class="cnt">' + bn(n) + " Books · " + bn(n) + 'টি বই</span></span><span class="arrow" aria-hidden="true">→</span></button>';
           }).join("");
           return '<h3 class="cat-group-head">' + esc(gr.head) + ' <span class="gcount">(' + bn(gr.cats.length) + ')</span></h3>' +
             '<div class="allcat-grid">' + cards + "</div>";
@@ -1916,12 +1929,7 @@
         var sec = $("allCatsSection");
         if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
       }
-      function closeAllCats() {
-        state.catsOpen = false;
-        render();
-      }
       $("btnAllCats").addEventListener("click", openAllCats);
-      $("btnAllCatsClose").addEventListener("click", closeAllCats);
       $("allCatSearch").addEventListener("input", renderAllCats);
       $("allCatsSection").addEventListener("click", function (e) {
         var b = e.target.closest("[data-allcat]");
